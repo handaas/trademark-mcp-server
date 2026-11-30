@@ -2,9 +2,11 @@
 import json
 import os
 from hashlib import md5
+from typing import Annotated, Any
 import requests
 from mcp.server.fastmcp import FastMCP
 from dotenv import load_dotenv
+from pydantic import Field
 import sys
 
 load_dotenv()
@@ -67,9 +69,22 @@ def call_api(product_id: str, params: dict) -> dict:
             return f"接口调用失败，状态码：{response.status_code}"
     except Exception as e:
         return "查询失败"
-    
+
+
+def _pagination_error(page_index: Any, page_size: Any, maximum: int = 50) -> dict | None:
+    if isinstance(page_index, bool) or not isinstance(page_index, int) or page_index < 1:
+        return {"error": "pageIndex 必须为大于等于 1 的整数", "parameter": "pageIndex"}
+    if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= maximum:
+        return {"error": f"pageSize 必须为 1 到 {maximum} 之间的整数", "parameter": "pageSize"}
+    return None
+
+
 @mcp.tool()
-def trademark_bigdata_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSize: int = 50) -> dict:
+def trademark_bigdata_fuzzy_search(
+    matchKeyword: str,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 50,
+) -> dict:
     """
     该接口的功能是根据提供的企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表。返回匹配的企业列表及其详细信息，用于查找和识别特定的企业信息。
 
@@ -77,7 +92,7 @@ def trademark_bigdata_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSi
     请求参数:
     - matchKeyword: 匹配关键词 类型：string - 查询各类信息包含匹配关键词的企业
     - pageIndex: 分页开始位置 类型：int - 默认从1开始
-    - pageSize: 分页结束位置 类型：int - 一页最多获取50条数据, 不能超过50, 超过50的统一用50代替
+    - pageSize: 分页结束位置 类型：int - 一页最多获取50条数据，范围 1-50
 
     返回参数:
     - total: 总数 类型：int
@@ -113,6 +128,9 @@ def trademark_bigdata_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSi
             - catchReason.prmtKeys: 推广关键词 类型：list of string
             - catchReason.socialCreditCode: 统一社会信用代码 类型：list of string
     """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+
     # 构建请求参数
     params = {
         'matchKeyword': matchKeyword,
@@ -128,8 +146,13 @@ def trademark_bigdata_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSi
 
 
 @mcp.tool()
-def trademark_bigdata_trademark_search(matchKeyword: str, keywordType: str = None,
-                     tmStatus: str = None, pageIndex: int = 1, pageSize: int = 10) -> dict:
+def trademark_bigdata_trademark_search(
+    matchKeyword: str,
+    keywordType: str = None,
+    tmStatus: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict:
     """
     该接口为用户提供商标信息的搜索功能，用户可以根据商标名称、申请号、申请人名称或代理机构名称等条件进行查询，并通过商标状态进一步过滤结果。该接口特别适合于商标代理机构、企业或法律咨询公司在进行商标查询、情况分析和状态跟踪时使用，它帮助用户快速定位所需的商标信息，并了解商标的当前状态、申请和注册信息，从而便于后续的商标管理和法律事务处理。特别是在商标申请、品牌保护及市场竞争分析等场景下，这一接口能够显著提高工作效率和信息利用的准确度。
 
@@ -138,7 +161,7 @@ def trademark_bigdata_trademark_search(matchKeyword: str, keywordType: str = Non
     - matchKeyword: 匹配关键词 类型：string - 商标名称/申请号/申请人名称/代理机构名称
     - keywordType: 搜索方式 类型：select - 搜索方式枚举（商标名称，申请号，申请人，代理机构，默认匹配全部)
     - pageIndex: 页码 类型：int - 默认从1开始
-    - pageSize: 分页大小 类型：int - 一页最多获取50条数据, 不能超过50, 超过50的统一用50代替
+    - pageSize: 分页大小 类型：int - 一页最多获取50条数据，范围 1-50
     - tmStatus: 商标状态 类型：select - 商标状态枚举（驳回复审中，撤销/无效宣告申请审查中，初审公告，等待驳回复审，等待实质审查，商标申请中，商标无效，商标已注册，商标异议中）
 
     返回参数:
@@ -165,6 +188,9 @@ def trademark_bigdata_trademark_search(matchKeyword: str, keywordType: str = Non
             - internationalClass: 国际分类号 类型：string
             - similarGroup: 相似群组 类型：string
     """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+
     # 构建请求参数
     params = {
         'matchKeyword': matchKeyword,
