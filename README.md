@@ -9,6 +9,8 @@
 - 📄 商标信息搜索
 - 📊 企业商标概况统计
 - 📈 商标统计分析
+- 🔎 商标详情查询
+- 📑 在申与已注册商标检索
 
 ## 环境要求
 
@@ -195,6 +197,29 @@ python server/mcp_server.py streamable-http
   - `tmName`: 商标类别
   - `count`: 商标数量
 
+### 5. trademark_bigdata_detail
+**功能**: 商标详情查询
+
+根据商标 ID 查询单个商标的详细注册与状态信息。
+
+**参数**:
+- `matchKeyword` (必需): 商标 ID
+
+**返回值**:
+- 单个商标的注册信息、类别与法律状态详情
+
+### 6. trademark_bigdata_register_search
+**功能**: 在申与已注册商标检索
+
+按关键词与尼斯国际分类号（1-45）检索在申或已注册的商标记录。
+
+**参数**:
+- `matchKeyword` (必需): 商标名称关键词
+- `trademarkType` (必需): 尼斯国际分类号（1-45）
+
+**返回值**:
+- 匹配该关键词与分类号的商标记录列表
+
 ## 使用场景
 
 1. **商标代理机构**: 查询竞争对手的商标布局情况
@@ -230,4 +255,10 @@ python server/mcp_server.py streamable-http
 ### trademark_bigdata_trademark_stats (企业商标统计分析)
 1. 分析华为近几年的商标申请趋势
 2. 查询苹果公司的商标注册趋势分析
-3. 腾讯的商标类别分布统计情况 
+3. 腾讯的商标类别分布统计情况
+
+### trademark_bigdata_detail (商标详情查询)
+1. 根据商标 ID 查询该商标的注册详情与法律状态
+
+### trademark_bigdata_register_search (在申与已注册商标检索)
+1. 在第 9 类国际分类中检索包含指定品牌词的在申与已注册商标
