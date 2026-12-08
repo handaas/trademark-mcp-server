@@ -11,6 +11,7 @@
 - 📈 商标统计分析
 - 🔎 商标详情查询
 - 📑 在申与已注册商标检索
+- ⚖️ 企业开庭公告明细查询
 
 ## 环境要求
 
@@ -112,6 +113,18 @@ python server/mcp_server.py streamable-http
 
 
 ## 可用工具
+
+本服务共提供 **7 个工具**：
+
+| 序号 | 工具英文名 | 工具中文名 | 核心说明 |
+| ---: | --- | --- | --- |
+| 1 | `trademark_bigdata_fuzzy_search` | 关键词查询企业 | 按企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表 |
+| 2 | `trademark_bigdata_trademark_search` | 商标搜索 | 为用户提供商标信息的搜索功能，用户可以根据商标名称、申请号、申请人名称或代理机构名称等条件进行… |
+| 3 | `trademark_bigdata_trademark_profile` | 商标概况 | 统计企业名下商标总量、有效状态分布及国际分类结构 |
+| 4 | `trademark_bigdata_trademark_stats` | 商标统计 | 根据输入的企业相关信息（如企业名称、注册号、统一社会信用代码或企业ID）和主体类型，返回该企业的商… |
+| 5 | `trademark_bigdata_detail` | 商标详情 | 根据商标 ID 查询单个商标详情 |
+| 6 | `trademark_bigdata_register_search` | 商标注册检索 | 按关键词与尼斯国际分类号（1-45）检索在申/已注册商标近似冲突记录 |
+| 7 | `trademark_bigdata_court_hearings` | 开庭公告 | 查询企业作为原告或被告涉及的开庭公告案由、法院与开庭时间 |
 
 ### 1. trademark_bigdata_fuzzy_search
 **功能**: 企业关键词模糊查询
@@ -219,6 +232,21 @@ python server/mcp_server.py streamable-http
 
 **返回值**:
 - 匹配该关键词与分类号的商标记录列表
+
+### 7. trademark_bigdata_court_hearings
+**功能**: 开庭公告
+
+查询与企业相关的法院开庭公告明细，返回案号、案由、开庭日期、审理法院及原被告当事人信息，用于排查劳动争议、商标侵权或合同纠纷动向。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `pageIndex` (可选): 页码 - 从1开始
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据，范围 1-50
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码)
+
+**返回值**:
+- `total`: 开庭公告总数
+- `resultList`: 开庭公告列表（含案号、案由、开庭日期、审理法院、原告与被告信息等）
 
 ## 使用场景
 
